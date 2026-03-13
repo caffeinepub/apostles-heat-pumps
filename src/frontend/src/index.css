@@ -1,0 +1,178 @@
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Satoshi:wght@300;400;500;700&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Deep industrial dark theme */
+    --background: 0.14 0.012 255;
+    --foreground: 0.95 0.008 90;
+
+    --card: 0.18 0.016 255;
+    --card-foreground: 0.93 0.008 90;
+
+    --popover: 0.18 0.016 255;
+    --popover-foreground: 0.93 0.008 90;
+
+    /* Rich amber/gold accent */
+    --primary: 0.74 0.19 52;
+    --primary-foreground: 0.1 0.01 255;
+
+    --secondary: 0.22 0.018 255;
+    --secondary-foreground: 0.88 0.008 90;
+
+    --muted: 0.2 0.014 255;
+    --muted-foreground: 0.55 0.018 250;
+
+    --accent: 0.74 0.19 52;
+    --accent-foreground: 0.1 0.01 255;
+
+    --destructive: 0.55 0.22 25;
+    --destructive-foreground: 0.98 0 0;
+
+    --border: 0.26 0.02 250;
+    --input: 0.22 0.018 255;
+    --ring: 0.74 0.19 52;
+
+    --radius: 0.5rem;
+
+    /* chart */
+    --chart-1: 0.74 0.19 52;
+    --chart-2: 0.55 0.15 200;
+    --chart-3: 0.62 0.16 150;
+    --chart-4: 0.52 0.2 30;
+    --chart-5: 0.48 0.18 280;
+
+    /* sidebar */
+    --sidebar: 0.16 0.014 260;
+    --sidebar-foreground: 0.9 0.008 90;
+    --sidebar-primary: 0.74 0.19 52;
+    --sidebar-primary-foreground: 0.1 0.01 255;
+    --sidebar-accent: 0.22 0.018 255;
+    --sidebar-accent-foreground: 0.9 0.008 90;
+    --sidebar-border: 0.24 0.018 255;
+    --sidebar-ring: 0.74 0.19 52;
+
+    /* Custom tokens */
+    --glow-amber: oklch(0.74 0.19 52 / 0.35);
+    --glow-amber-soft: oklch(0.74 0.19 52 / 0.15);
+    --surface-1: oklch(0.2 0.018 255);
+    --surface-2: oklch(0.24 0.02 255);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: "Satoshi", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: "Bricolage Grotesque", sans-serif;
+  }
+}
+
+/* Grain overlay for hero */
+.grain-overlay::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Glow effects */
+.glow-amber {
+  box-shadow: 0 0 40px var(--glow-amber), 0 0 80px var(--glow-amber-soft);
+}
+
+.glow-amber-sm {
+  box-shadow: 0 0 20px var(--glow-amber-soft);
+}
+
+/* Slider styling */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  background: oklch(0.26 0.02 250);
+  border-radius: 9999px;
+  height: 6px;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: oklch(0.74 0.19 52);
+  margin-top: -6px;
+  box-shadow: 0 0 10px oklch(0.74 0.19 52 / 0.5);
+  transition: box-shadow 0.2s;
+}
+input[type="range"]::-webkit-slider-thumb:hover {
+  box-shadow: 0 0 18px oklch(0.74 0.19 52 / 0.7);
+}
+input[type="range"]::-moz-range-track {
+  background: oklch(0.26 0.02 250);
+  border-radius: 9999px;
+  height: 6px;
+}
+input[type="range"]::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: none;
+  border-radius: 50%;
+  background: oklch(0.74 0.19 52);
+  box-shadow: 0 0 10px oklch(0.74 0.19 52 / 0.5);
+}
+
+/* Number input without spinners */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+/* Animated counter */
+@keyframes countUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.stat-animate {
+  animation: countUp 0.6s ease-out forwards;
+}
+
+/* Bar chart bars */
+.bar-hp {
+  background: linear-gradient(180deg, oklch(0.74 0.19 52), oklch(0.65 0.16 52));
+  box-shadow: 0 0 20px oklch(0.74 0.19 52 / 0.4);
+}
+.bar-diesel {
+  background: linear-gradient(180deg, oklch(0.55 0.15 25), oklch(0.42 0.12 25));
+  box-shadow: 0 0 12px oklch(0.55 0.15 25 / 0.3);
+}
