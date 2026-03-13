@@ -37,6 +37,7 @@ import {
   Zap,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
+import type React from "react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -195,77 +196,93 @@ const STATS = [
   { value: 5, unit: "yr", label: "Warranty", icon: Shield },
 ];
 
-const INDUSTRIES = [
+const INDUSTRIES: {
+  icon: React.FC<{ className?: string }>;
+  industry: string;
+  solution: string;
+  iconBg: string;
+  iconBorder: string;
+  iconColor: string;
+  titleHover: string;
+}[] = [
   {
     icon: Factory,
     industry: "Food & Dairy",
     solution:
       "Pasteurization, CIP cleaning, hot water at 70–90°C with zero combustion risk.",
-    color: "text-amber-600",
-    bg: "bg-amber-50 border-amber-200",
     iconBg: "bg-amber-100",
+    iconBorder: "border-amber-200",
+    iconColor: "text-amber-600",
+    titleHover: "group-hover:text-amber-600",
   },
   {
     icon: Pill,
     industry: "Pharmaceuticals",
     solution:
       "Clean steam, sterilization, WFI heating at 110–130°C with GMP compliance.",
-    color: "text-blue-600",
-    bg: "bg-blue-50 border-blue-200",
     iconBg: "bg-blue-100",
+    iconBorder: "border-blue-200",
+    iconColor: "text-blue-600",
+    titleHover: "group-hover:text-blue-600",
   },
   {
     icon: Layers,
     industry: "Textiles",
     solution:
       "Drying, dyeing, and finishing processes at 90–150°C, replacing steam boilers.",
-    color: "text-purple-600",
-    bg: "bg-purple-50 border-purple-200",
     iconBg: "bg-purple-100",
+    iconBorder: "border-purple-200",
+    iconColor: "text-purple-600",
+    titleHover: "group-hover:text-purple-600",
   },
   {
     icon: FlaskConical,
     industry: "Chemicals",
     solution:
       "Reactor heating, distillation support, and solvent recovery at 110–130°C.",
-    color: "text-green-600",
-    bg: "bg-green-50 border-green-200",
     iconBg: "bg-green-100",
+    iconBorder: "border-green-200",
+    iconColor: "text-green-600",
+    titleHover: "group-hover:text-green-600",
   },
   {
     icon: Car,
     industry: "Automotive",
     solution:
       "Paint shop curing, component washing, and surface treatment at 80–130°C.",
-    color: "text-slate-600",
-    bg: "bg-slate-50 border-slate-200",
-    iconBg: "bg-slate-100",
+    iconBg: "bg-red-100",
+    iconBorder: "border-red-200",
+    iconColor: "text-red-600",
+    titleHover: "group-hover:text-red-600",
   },
   {
     icon: BookOpen,
     industry: "Paper & Pulp",
     solution:
       "Drying sections, press felts, and condensate recovery at 100–130°C.",
-    color: "text-teal-600",
-    bg: "bg-teal-50 border-teal-200",
     iconBg: "bg-teal-100",
+    iconBorder: "border-teal-200",
+    iconColor: "text-teal-600",
+    titleHover: "group-hover:text-teal-600",
   },
   {
     icon: Cog,
     industry: "Rubber & Plastics",
     solution: "Vulcanization, moulding, and extrusion heating at 90–130°C.",
-    color: "text-orange-600",
-    bg: "bg-orange-50 border-orange-200",
     iconBg: "bg-orange-100",
+    iconBorder: "border-orange-200",
+    iconColor: "text-orange-600",
+    titleHover: "group-hover:text-orange-600",
   },
   {
     icon: Hammer,
     industry: "Metal Finishing",
     solution:
       "Electroplating baths, phosphating, and surface pre-treatment at 60–150°C.",
-    color: "text-rose-600",
-    bg: "bg-rose-50 border-rose-200",
-    iconBg: "bg-rose-100",
+    iconBg: "bg-slate-100",
+    iconBorder: "border-slate-200",
+    iconColor: "text-slate-600",
+    titleHover: "group-hover:text-slate-600",
   },
 ];
 
@@ -295,21 +312,21 @@ function AnimatedCounter({ value, unit }: { value: number; unit: string }) {
           }, duration / steps);
         }
       },
-      { threshold: 0.5 },
+      { threshold: 0.4 },
     );
     if (ref.current) observer.observe(ref.current);
     return () => observer.disconnect();
   }, [value]);
 
   return (
-    <div ref={ref} className="tabular-nums">
+    <div ref={ref} className="tabular-nums font-mono">
       {count}
       {unit}
     </div>
   );
 }
 
-// ---- Product Card with Specs ----
+// ---- Product Card ----
 function ProductCard({
   product,
   index,
@@ -332,61 +349,62 @@ function ProductCard({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.5, delay: index * 0.08 }}
-      whileHover={{ y: -4, transition: { duration: 0.2 } }}
-      className="bg-background border border-border rounded-2xl overflow-hidden group cursor-default hover:border-primary/30 transition-colors flex flex-col"
+      whileHover={{ y: -6, transition: { duration: 0.2 } }}
+      className="bg-card border border-border rounded-2xl overflow-hidden group cursor-default transition-all flex flex-col"
     >
       {/* Product Photo */}
-      <div className="relative h-52 w-full overflow-hidden bg-muted">
+      <div className="relative h-52 w-full overflow-hidden bg-secondary">
         <img
           src={product.image}
           alt={product.displayName}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-background/60 via-transparent to-transparent" />
-        <Badge className="absolute top-3 right-3 bg-primary/90 text-primary-foreground border-0 text-xs font-semibold shadow">
+        <div className="absolute inset-0 bg-gradient-to-t from-card/80 via-transparent to-transparent" />
+        {/* Amber corner accent */}
+        <div className="absolute top-0 left-0 w-16 h-0.5 bg-primary" />
+        <Badge className="absolute top-3 right-3 bg-primary text-primary-foreground border-0 text-xs font-semibold shadow-lg">
           {product.tag}
         </Badge>
       </div>
 
       <div className="p-6 flex flex-col flex-1">
-        <div className="flex items-start justify-between mb-2">
-          <div>
-            <div className="font-display text-2xl font-700 text-foreground">
-              {product.model}
-            </div>
-            <div className="text-primary/70 text-sm font-medium mt-0.5">
-              {product.displayName}
-            </div>
+        {/* Title */}
+        <div className="mb-4">
+          <div className="text-xl font-bold text-foreground leading-tight">
+            {product.model}
           </div>
+          <div className="w-8 h-0.5 bg-primary mt-2 rounded-full" />
         </div>
 
-        <div className="grid grid-cols-2 gap-3 mb-5 mt-3">
-          <div className="bg-card rounded-xl p-3.5 border border-border col-span-2">
-            <div className="text-xs text-muted-foreground mb-1">Temp Range</div>
-            <div className="font-display text-lg font-700 text-primary">
+        <div className="grid grid-cols-2 gap-2.5 mb-5">
+          <div className="bg-secondary rounded-xl p-3.5 border border-border">
+            <div className="text-xs text-muted-foreground mb-1 uppercase tracking-wider font-semibold">
+              Temp
+            </div>
+            <div className="font-mono text-lg font-bold text-primary">
               {product.minTemp}–{product.maxTemp}°C
             </div>
           </div>
-          <div className="bg-card rounded-xl p-3.5 border border-border col-span-2">
-            <div className="text-xs text-muted-foreground mb-1">
-              Capacity Range
+          <div className="bg-secondary rounded-xl p-3.5 border border-border">
+            <div className="text-xs text-muted-foreground mb-1 uppercase tracking-wider font-semibold">
+              Output
             </div>
-            <div className="font-display text-lg font-700 text-foreground">
+            <div className="font-mono text-lg font-bold text-foreground">
               {product.minKW.toLocaleString()}–{product.maxKW.toLocaleString()}{" "}
               kW
             </div>
           </div>
         </div>
 
-        <div className="mb-4">
-          <div className="text-xs text-muted-foreground mb-2 uppercase tracking-wide">
+        <div className="mb-5">
+          <div className="text-xs text-muted-foreground mb-2 uppercase tracking-widest font-semibold">
             Applications
           </div>
           <div className="flex flex-wrap gap-1.5">
             {product.applications.map((app) => (
               <span
                 key={app}
-                className="text-xs px-2 py-0.5 rounded-full bg-secondary text-secondary-foreground border border-border"
+                className="text-xs px-2.5 py-1 rounded-full bg-primary/10 text-primary border border-primary/20 font-medium"
               >
                 {app}
               </span>
@@ -399,9 +417,11 @@ function ProductCard({
           type="button"
           data-ocid={`products.specs.toggle.${index + 1}`}
           onClick={() => setShowSpecs(!showSpecs)}
-          className="flex items-center justify-between w-full text-xs font-semibold text-primary/70 hover:text-primary transition-colors py-2 border-t border-border mt-auto mb-2"
+          className="flex items-center justify-between w-full text-xs font-semibold text-muted-foreground hover:text-primary transition-colors py-2.5 border-t border-border mt-auto mb-2"
         >
-          <span>{showSpecs ? "Hide Specs" : "View Full Specs"}</span>
+          <span className="uppercase tracking-wider">
+            {showSpecs ? "Hide Specs" : "View Full Specs"}
+          </span>
           {showSpecs ? (
             <ChevronUp className="w-3.5 h-3.5" />
           ) : (
@@ -424,13 +444,13 @@ function ProductCard({
                     <tr
                       key={row.label}
                       className={
-                        ri % 2 === 0 ? "bg-secondary/40" : "bg-background"
+                        ri % 2 === 0 ? "bg-secondary/60" : "bg-background"
                       }
                     >
-                      <td className="py-1.5 px-2 text-muted-foreground font-medium rounded-l">
+                      <td className="py-2 px-2.5 text-muted-foreground font-semibold rounded-l uppercase tracking-wide">
                         {row.label}
                       </td>
-                      <td className="py-1.5 px-2 text-foreground font-semibold text-right rounded-r">
+                      <td className="py-2 px-2.5 text-foreground font-semibold text-right rounded-r font-mono">
                         {row.value}
                       </td>
                     </tr>
@@ -446,12 +466,11 @@ function ProductCard({
           variant="outline"
           size="sm"
           onClick={onContact}
-          className="w-full border-primary/25 text-primary hover:bg-primary/10 hover:border-primary/50 transition-all mt-auto"
+          className="w-full border-primary/30 text-primary hover:bg-primary/10 hover:border-primary/60 transition-all mt-auto font-semibold uppercase tracking-wider text-xs"
         >
           Request Quote
         </Button>
       </div>
-      {/* end p-6 */}
     </motion.div>
   );
 }
@@ -491,21 +510,23 @@ function ComparisonCalculator() {
   const hpBarPct = Math.round((hpAnnualCost / dieselAnnualCost) * 100);
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-8">
       {/* Slider */}
-      <div className="bg-slate-50 border border-slate-200 rounded-2xl p-6">
-        <div className="flex items-center justify-between mb-4">
+      <div className="bg-secondary border border-border rounded-2xl p-6">
+        <div className="flex items-center justify-between mb-5">
           <label
             htmlFor="kw-slider"
-            className="text-xs font-bold text-slate-500 uppercase tracking-widest"
+            className="text-xs font-bold text-muted-foreground uppercase tracking-widest"
           >
             Required Thermal Output
           </label>
           <div className="flex items-baseline gap-1.5">
-            <span className="text-3xl font-display font-black text-slate-800">
+            <span className="text-3xl font-bold text-primary">
               {requiredKw.toLocaleString("en-IN")}
             </span>
-            <span className="text-sm font-semibold text-slate-500">kW</span>
+            <span className="text-sm font-semibold text-muted-foreground">
+              kW
+            </span>
           </div>
         </div>
         <div className="relative">
@@ -520,135 +541,132 @@ function ComparisonCalculator() {
             onChange={(e) => setRequiredKw(Number(e.target.value))}
             className="w-full h-2 rounded-full appearance-none cursor-pointer"
             style={{
-              background: `linear-gradient(to right, oklch(0.55 0.15 185) ${(requiredKw / 5000) * 100}%, #e2e8f0 ${(requiredKw / 5000) * 100}%)`,
+              background: `linear-gradient(to right, oklch(0.52 0.12 185) 0%, oklch(0.52 0.12 185) ${(requiredKw - 50) / 49.5}%, oklch(0.88 0.01 220) ${(requiredKw - 50) / 49.5}%, oklch(0.88 0.01 220) 100%)`,
             }}
           />
         </div>
-        <div className="flex justify-between mt-2 text-xs text-slate-400 font-medium">
+        <div className="flex justify-between text-xs text-muted-foreground mt-2">
           <span>50 kW</span>
           <span>5,000 kW</span>
         </div>
       </div>
 
-      {/* Horizontal Bar Chart */}
-      <div className="rounded-2xl border border-slate-200 overflow-hidden">
-        <div className="bg-slate-800 px-6 py-4">
-          <div className="text-xs font-bold text-slate-400 uppercase tracking-widest">
-            Annual Operating Cost Comparison
+      {/* Side-by-side cost cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        {/* Diesel Card */}
+        <div className="bg-blue-950 border border-blue-800 rounded-2xl p-6">
+          <div className="flex items-center gap-3 mb-5">
+            <div className="w-10 h-10 rounded-xl bg-orange-100 border border-orange-200 flex items-center justify-center">
+              <Flame className="w-5 h-5 text-orange-400" />
+            </div>
+            <div>
+              <div className="font-semibold text-foreground text-sm">
+                Diesel Boiler
+              </div>
+              <div className="text-xs text-muted-foreground">
+                Annual running cost
+              </div>
+            </div>
+          </div>
+          <div className="text-3xl font-bold text-white mb-1">
+            {fmt(dieselAnnualCost)}
+          </div>
+          <div className="text-xs text-muted-foreground mb-4">
+            {dieselLitersPerHour.toFixed(1)} L/hr · ₹90/L · 8,000 hrs/yr
+          </div>
+          <div className="w-full bg-border rounded-full h-2">
+            <div className="h-2 rounded-full bg-blue-400 w-full" />
+          </div>
+          <div className="text-xs text-blue-300 mt-1.5 text-right">
+            100% baseline
           </div>
         </div>
-        <div className="p-6 space-y-5 bg-white">
-          {/* Diesel Bar */}
-          <div>
-            <div className="flex justify-between items-center mb-2">
-              <div className="flex items-center gap-2">
-                <div className="w-2.5 h-2.5 rounded-full bg-orange-500" />
-                <span className="text-sm font-semibold text-slate-700">
-                  Diesel Boiler
-                </span>
-              </div>
-              <span className="text-sm font-bold text-orange-700">
-                {fmt(dieselAnnualCost)}/yr
-              </span>
+
+        {/* Heat Pump Card */}
+        <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-6 relative overflow-hidden">
+          <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-emerald-400 to-transparent" />
+          <div className="flex items-center gap-3 mb-5">
+            <div className="w-10 h-10 rounded-xl bg-emerald-100 border border-emerald-300 flex items-center justify-center">
+              <Zap className="w-5 h-5 text-emerald-600" />
             </div>
-            <div className="h-10 w-full bg-slate-100 rounded-lg overflow-hidden">
-              <motion.div
-                className="h-full rounded-lg flex items-center justify-end pr-3"
-                style={{
-                  background: "linear-gradient(90deg, #c2410c, #f97316)",
-                }}
-                initial={{ width: "0%" }}
-                animate={{ width: "100%" }}
-                key={`diesel-${requiredKw}`}
-                transition={{ duration: 0.6, ease: "easeOut" }}
-              >
-                <span className="text-white text-xs font-bold">
-                  {fmt(dieselAnnualCost)}
-                </span>
-              </motion.div>
+            <div>
+              <div className="font-semibold text-foreground text-sm">
+                Industrial Heat Pump
+              </div>
+              <div className="text-xs text-muted-foreground">
+                Annual running cost
+              </div>
             </div>
           </div>
-
-          {/* Heat Pump Bar */}
-          <div>
-            <div className="flex justify-between items-center mb-2">
-              <div className="flex items-center gap-2">
-                <div className="w-2.5 h-2.5 rounded-full bg-teal-500" />
-                <span className="text-sm font-semibold text-slate-700">
-                  120°C Heat Pump
-                </span>
-              </div>
-              <span className="text-sm font-bold text-teal-700">
-                {fmt(hpAnnualCost)}/yr
-              </span>
-            </div>
-            <div className="h-10 w-full bg-slate-100 rounded-lg overflow-hidden">
-              <motion.div
-                className="h-full rounded-lg flex items-center justify-end pr-3"
-                style={{
-                  background: "linear-gradient(90deg, #0f766e, #14b8a6)",
-                  minWidth: "60px",
-                }}
-                initial={{ width: "0%" }}
-                animate={{ width: `${Math.max(hpBarPct, 8)}%` }}
-                key={`hp-${requiredKw}`}
-                transition={{ duration: 0.7, ease: "easeOut" }}
-              >
-                <span className="text-white text-xs font-bold">
-                  {fmt(hpAnnualCost)}
-                </span>
-              </motion.div>
-            </div>
+          <div className="text-3xl font-bold text-emerald-700 mb-1">
+            {fmt(hpAnnualCost)}
           </div>
-
-          {/* Cost Ratio Banner */}
-          <div className="mt-2 flex items-center gap-3 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3">
-            <div className="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center flex-shrink-0">
-              <TrendingDown className="w-4 h-4 text-amber-700" />
-            </div>
-            <p className="text-sm font-semibold text-amber-800">
-              Diesel costs{" "}
-              <span className="text-orange-600 font-black text-base">
-                {costRatio}×
-              </span>{" "}
-              more per year than the heat pump
-            </p>
+          <div className="text-xs text-muted-foreground mb-4">
+            {(requiredKw / COP).toFixed(0)} kW draw · ₹10/kWh · 8,000 hrs/yr
+          </div>
+          <div className="w-full bg-border rounded-full h-2">
+            <div
+              className="h-2 rounded-full bar-hp transition-all duration-700"
+              style={{ width: `${hpBarPct}%` }}
+            />
+          </div>
+          <div className="text-xs text-emerald-600 mt-1.5 text-right font-semibold">
+            {hpBarPct}% of diesel cost
           </div>
         </div>
       </div>
 
+      {/* Cost Ratio Banner */}
+      <div className="flex items-center gap-4 bg-primary/10 border border-primary/25 rounded-2xl px-5 py-4">
+        <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0">
+          <TrendingDown className="w-5 h-5 text-primary" />
+        </div>
+        <p className="text-sm font-semibold text-foreground">
+          Diesel costs{" "}
+          <span className="text-primary font-mono font-bold text-xl">
+            {costRatio}×
+          </span>{" "}
+          more per year than the heat pump at this output
+        </p>
+      </div>
+
       {/* Stats Row */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="rounded-2xl bg-teal-600 text-white p-6 text-center shadow-lg">
-          <div className="text-xs font-bold uppercase tracking-widest text-teal-200 mb-2">
+        <div className="rounded-2xl bg-emerald-600 text-white p-6 text-center shadow-lg relative overflow-hidden">
+          <div
+            className="absolute inset-0 opacity-20"
+            style={{
+              backgroundImage:
+                "radial-gradient(circle at 20% 80%, white 0%, transparent 60%)",
+            }}
+          />
+          <div className="text-xs font-bold uppercase tracking-widest text-white/70 mb-2">
             Annual Savings
           </div>
-          <div className="text-4xl font-display font-black mb-1">
-            {fmt(annualSavings)}
-          </div>
-          <div className="text-teal-200 text-sm font-semibold">
+          <div className="text-3xl font-bold mb-1">{fmt(annualSavings)}</div>
+          <div className="text-white/70 text-sm font-semibold">
             {savingsPct}% cheaper than diesel
           </div>
         </div>
-        <div className="rounded-2xl bg-emerald-600 text-white p-6 text-center shadow-lg">
-          <div className="text-xs font-bold uppercase tracking-widest text-emerald-200 mb-2">
+        <div className="rounded-2xl bg-secondary border border-border p-6 text-center">
+          <div className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">
             CO₂ Avoided
           </div>
-          <div className="text-4xl font-display font-black mb-1">
+          <div className="text-3xl font-bold text-foreground mb-1">
             {(co2Savings / 1000).toFixed(1)} t
           </div>
-          <div className="text-emerald-200 text-sm font-semibold">
+          <div className="text-muted-foreground text-sm font-semibold">
             tonnes per year
           </div>
         </div>
-        <div className="rounded-2xl bg-slate-800 text-white p-6 text-center shadow-lg">
-          <div className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-2">
+        <div className="rounded-2xl bg-secondary border border-border p-6 text-center">
+          <div className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">
             Cost Ratio
           </div>
-          <div className="text-4xl font-display font-black mb-1">
+          <div className="text-3xl font-bold text-primary mb-1">
             {costRatio}×
           </div>
-          <div className="text-slate-400 text-sm font-semibold">
+          <div className="text-muted-foreground text-sm font-semibold">
             diesel vs heat pump
           </div>
         </div>
@@ -678,7 +696,9 @@ export default function App() {
 
   const handleScroll = (id: string) => {
     setMenuOpen(false);
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+    setTimeout(() => {
+      document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+    }, 50);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -734,38 +754,39 @@ export default function App() {
       <Toaster />
 
       {/* ---- NAVBAR ---- */}
-      <header className="fixed top-0 left-0 right-0 z-50 bg-background/85 backdrop-blur-xl border-b border-border">
+      <header className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-xl border-b border-border">
         <nav className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between h-16">
           <button
             type="button"
             onClick={() => handleScroll("hero")}
-            className="flex items-center gap-2.5 group"
+            className="flex items-center gap-3 group"
           >
-            <div className="w-8 h-8 bg-primary rounded-sm flex items-center justify-center glow-amber-sm transition-all group-hover:scale-105">
+            <div className="w-8 h-8 bg-primary rounded-sm flex items-center justify-center transition-all group-hover:scale-105">
               <Thermometer className="w-4 h-4 text-primary-foreground" />
             </div>
-            <span className="font-display font-800 text-lg tracking-tight text-foreground">
+            <span className="font-bold text-lg tracking-tight text-foreground">
               APOSTLES
             </span>
           </button>
 
-          <div className="hidden md:flex items-center gap-1">
+          <div className="hidden md:flex items-center gap-0.5">
             {navLinks.map((link) => (
               <button
                 type="button"
                 key={link.id}
                 data-ocid={`nav.${link.id}.link`}
                 onClick={() => handleScroll(link.id)}
-                className="px-3 py-1.5 text-muted-foreground hover:text-foreground transition-colors text-sm font-medium rounded-md hover:bg-secondary"
+                className="px-3.5 py-1.5 text-muted-foreground hover:text-foreground transition-colors text-sm font-medium rounded-md hover:bg-secondary relative group"
               >
                 {link.label}
+                <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-px bg-primary transition-all duration-200 group-hover:w-3/4" />
               </button>
             ))}
             <Button
               data-ocid="nav.audit.primary_button"
               size="sm"
               onClick={() => handleScroll("contact")}
-              className="ml-3 bg-primary text-primary-foreground hover:bg-primary/90 font-semibold"
+              className="ml-4 bg-primary text-primary-foreground hover:bg-primary/90 font-semibold uppercase tracking-wide text-xs"
             >
               Free Audit
             </Button>
@@ -814,7 +835,7 @@ export default function App() {
                     key={link.id}
                     data-ocid={`nav.mobile.${link.id}.link`}
                     onClick={() => handleScroll(link.id)}
-                    className="text-left px-3 py-2 text-muted-foreground hover:text-foreground hover:bg-secondary rounded-md transition-colors"
+                    className="text-left px-3 py-2.5 text-muted-foreground hover:text-primary hover:bg-secondary rounded-md transition-colors font-medium"
                   >
                     {link.label}
                   </button>
@@ -835,8 +856,9 @@ export default function App() {
       {/* ---- HERO ---- */}
       <section
         id="hero"
-        className="relative min-h-screen flex items-center justify-center overflow-hidden grain-overlay"
+        className="relative min-h-screen flex items-center justify-center overflow-hidden"
       >
+        {/* Background image */}
         <div
           className="absolute inset-0 bg-cover bg-center"
           style={{
@@ -844,9 +866,12 @@ export default function App() {
               "url('/assets/generated/hero-industrial-premium.dim_1920x1080.jpg')",
           }}
         />
-        {/* Lighter gradient — lets image breathe on the right */}
-        <div className="absolute inset-0 bg-gradient-to-r from-background/88 via-background/50 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-t from-background/60 via-transparent to-background/15" />
+        {/* Dramatic overlay */}
+        <div className="absolute inset-0 bg-gradient-to-r from-background/95 via-background/65 to-background/25" />
+        <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-background/30" />
+        {/* Amber atmospheric glow from bottom-left */}
+
+        {/* Grid pattern overlay */}
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 pt-20 w-full">
           <motion.div
@@ -862,7 +887,7 @@ export default function App() {
               transition={{ duration: 0.5, delay: 0.1 }}
               className="mb-8"
             >
-              <span className="inline-flex items-center gap-2.5 bg-white/15 text-white border border-white/30 rounded-full px-5 py-2 text-xs font-semibold tracking-widest uppercase backdrop-blur-md shadow-[0_0_20px_oklch(0.72_0.18_52/0.18)]">
+              <span className="inline-flex items-center gap-2.5 bg-white/10 text-white border border-white/30 rounded-full px-5 py-2 text-xs font-semibold tracking-widest uppercase backdrop-blur-md">
                 <Thermometer className="w-3.5 h-3.5" />
                 Industrial Heat Pumps · Jaipur, India
               </span>
@@ -872,11 +897,11 @@ export default function App() {
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.2 }}
-              className="font-display text-6xl sm:text-7xl lg:text-8xl font-extralight leading-[1.05] tracking-wide mb-4 text-white"
+              className="text-6xl sm:text-7xl lg:text-8xl font-bold leading-[1.05] tracking-tight mb-4 text-white"
             >
               Heat More.
               <br />
-              <span className="text-white/90 font-light">Spend Less.</span>
+              <span className="text-white">Spend Less.</span>
             </motion.h1>
 
             {/* Subheadline */}
@@ -884,10 +909,10 @@ export default function App() {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.35 }}
-              className="text-white/85 font-light text-lg sm:text-xl leading-relaxed mb-8 max-w-xl"
+              className="text-white font-light text-lg sm:text-xl leading-relaxed mb-8 max-w-xl"
             >
               Industrial-grade heat pumps from 90°C to 180°C — engineered for
-              Indian industry.
+              Indian industry. Cut energy costs by up to 60%.
             </motion.p>
 
             {/* Stat chips */}
@@ -904,9 +929,9 @@ export default function App() {
               ].map(({ icon: Icon, label }) => (
                 <span
                   key={label}
-                  className="inline-flex items-center gap-2 bg-white/15 backdrop-blur-md text-white border border-white/30 rounded-full px-4 py-2 text-sm font-medium shadow-[0_2px_12px_rgba(0,0,0,0.15)]"
+                  className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md text-white border border-white/20 rounded-full px-4 py-2 text-sm font-medium"
                 >
-                  <Icon className="w-3.5 h-3.5 text-primary" />
+                  <Icon className="w-3.5 h-3.5 text-white" />
                   {label}
                 </span>
               ))}
@@ -922,7 +947,7 @@ export default function App() {
                 data-ocid="hero.audit.primary_button"
                 size="lg"
                 onClick={() => handleScroll("contact")}
-                className="bg-primary text-primary-foreground hover:bg-primary/90 text-base px-8 h-14 font-semibold shadow-[0_4px_24px_oklch(0.72_0.18_52/0.35)] transition-all hover:scale-[1.02]"
+                className="bg-primary text-primary-foreground hover:bg-primary/90 text-base px-8 h-14 font-semibold uppercase tracking-wider text-xs"
               >
                 Get Free Energy Audit
               </Button>
@@ -931,7 +956,7 @@ export default function App() {
                 size="lg"
                 variant="outline"
                 onClick={() => handleScroll("calculator")}
-                className="text-base px-8 h-14 border-border bg-background/50 backdrop-blur-sm hover:bg-secondary"
+                className="text-base px-8 h-14 border-border bg-secondary/60 backdrop-blur-sm hover:bg-secondary hover:border-primary/40 text-foreground uppercase tracking-wider text-xs font-semibold"
               >
                 Find Your Machine
               </Button>
@@ -942,7 +967,7 @@ export default function App() {
         <motion.button
           type="button"
           onClick={() => handleScroll("about")}
-          className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10 text-muted-foreground hover:text-primary transition-colors"
+          className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10 text-white/60 hover:text-white transition-colors"
           animate={{ y: [0, 8, 0] }}
           transition={{
             repeat: Number.POSITIVE_INFINITY,
@@ -956,8 +981,13 @@ export default function App() {
       </section>
 
       {/* ---- ABOUT ---- */}
-      <section id="about" className="py-28 bg-background">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+      <section
+        id="about"
+        className="py-28 bg-background relative overflow-hidden"
+      >
+        {/* Ambient amber glow */}
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 relative">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
             <motion.div
               initial={{ opacity: 0, x: -30 }}
@@ -965,10 +995,13 @@ export default function App() {
               viewport={{ once: true }}
               transition={{ duration: 0.7 }}
             >
-              <Badge className="mb-5 bg-primary/10 text-primary border-primary/20">
-                About APOSTLES
-              </Badge>
-              <h2 className="font-display text-4xl sm:text-5xl font-700 leading-tight mb-6">
+              <div className="flex items-center gap-3 mb-6">
+                <div className="h-px w-8 bg-primary" />
+                <span className="text-primary text-xs font-bold uppercase tracking-[0.2em]">
+                  About APOSTLES
+                </span>
+              </div>
+              <h2 className="text-4xl sm:text-5xl font-bold leading-tight mb-6">
                 India's Premier Industrial
                 <br />
                 <span className="text-primary">Heat Pump Company</span>
@@ -997,12 +1030,12 @@ export default function App() {
                 ].map(({ icon: Icon, text }) => (
                   <div
                     key={text}
-                    className="flex items-center gap-3 text-sm text-muted-foreground p-3 rounded-lg bg-secondary/50 border border-border"
+                    className="flex items-center gap-3 text-sm text-muted-foreground p-3.5 rounded-xl bg-secondary border border-border hover:border-primary/30 transition-colors"
                   >
-                    <div className="w-7 h-7 rounded-md bg-primary/15 flex items-center justify-center shrink-0">
-                      <Icon className="w-3.5 h-3.5 text-primary" />
+                    <div className="w-8 h-8 rounded-lg bg-primary/15 flex items-center justify-center shrink-0">
+                      <Icon className="w-4 h-4 text-primary" />
                     </div>
-                    {text}
+                    <span className="font-medium text-foreground">{text}</span>
                   </div>
                 ))}
               </div>
@@ -1014,7 +1047,8 @@ export default function App() {
               viewport={{ once: true }}
               transition={{ duration: 0.7, delay: 0.1 }}
             >
-              <div className="bg-card border border-border rounded-2xl p-8 glow-amber-sm">
+              <div className="bg-card border border-border rounded-2xl p-8 relative overflow-hidden">
+                <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/60 to-transparent" />
                 <div className="grid grid-cols-2 gap-4">
                   {[
                     {
@@ -1033,9 +1067,9 @@ export default function App() {
                   ].map(({ num, desc }) => (
                     <div
                       key={num}
-                      className="p-5 bg-background rounded-xl border border-border hover:border-primary/30 transition-colors"
+                      className="p-5 bg-secondary rounded-xl border border-border hover:border-primary/40 transition-all group"
                     >
-                      <div className="font-display text-3xl font-800 text-primary mb-1.5">
+                      <div className="text-3xl font-bold text-primary mb-1.5 group-hover:text-primary">
                         {num}
                       </div>
                       <div className="text-sm text-muted-foreground leading-snug">
@@ -1051,18 +1085,25 @@ export default function App() {
       </section>
 
       {/* ---- INDUSTRIES ---- */}
-      <section id="industries" className="py-28 bg-card">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+      <section
+        id="industries"
+        className="py-28 bg-card relative overflow-hidden"
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 relative">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <Badge className="mb-4 bg-primary/10 text-primary border-primary/20">
-              Industries We Serve
-            </Badge>
-            <h2 className="font-display text-4xl sm:text-5xl font-700 mb-4">
+            <div className="flex items-center justify-center gap-3 mb-5">
+              <div className="h-px w-12 bg-primary/60" />
+              <span className="text-primary text-xs font-bold uppercase tracking-[0.2em]">
+                Industries We Serve
+              </span>
+              <div className="h-px w-12 bg-primary/60" />
+            </div>
+            <h2 className="text-4xl sm:text-5xl font-bold mb-4">
               Powering India's Most Demanding Industries
             </h2>
             <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
@@ -1081,15 +1122,15 @@ export default function App() {
                 viewport={{ once: true }}
                 transition={{ duration: 0.45, delay: i * 0.06 }}
                 whileHover={{ y: -5, transition: { duration: 0.18 } }}
-                className={`${item.bg} border rounded-2xl p-5 cursor-default transition-shadow hover:shadow-md`}
+                className="bg-secondary border border-border rounded-2xl p-5 cursor-default transition-all group"
               >
                 <div
-                  className={`w-10 h-10 rounded-xl ${item.iconBg} flex items-center justify-center mb-3`}
+                  className={`w-11 h-11 rounded-xl border flex items-center justify-center mb-3.5 transition-colors ${item.iconBg} ${item.iconBorder}`}
                 >
-                  <item.icon className={`w-5 h-5 ${item.color}`} />
+                  <item.icon className={`w-5 h-5 ${item.iconColor}`} />
                 </div>
                 <div
-                  className={`font-display text-base font-700 ${item.color} mb-2`}
+                  className={`text-base font-bold text-foreground mb-2 transition-colors ${item.titleHover}`}
                 >
                   {item.industry}
                 </div>
@@ -1103,7 +1144,7 @@ export default function App() {
       </section>
 
       {/* ---- PRODUCTS ---- */}
-      <section id="products" className="py-28 bg-background">
+      <section id="products" className="py-28 bg-background relative">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -1111,10 +1152,14 @@ export default function App() {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <Badge className="mb-4 bg-primary/10 text-primary border-primary/20">
-              Product Catalog
-            </Badge>
-            <h2 className="font-display text-4xl sm:text-5xl font-700 mb-4">
+            <div className="flex items-center justify-center gap-3 mb-5">
+              <div className="h-px w-12 bg-primary/60" />
+              <span className="text-primary text-xs font-bold uppercase tracking-[0.2em]">
+                Product Catalog
+              </span>
+              <div className="h-px w-12 bg-primary/60" />
+            </div>
+            <h2 className="text-4xl sm:text-5xl font-bold mb-4">
               Heat Pumps for Every Industrial Need
             </h2>
             <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
@@ -1141,8 +1186,7 @@ export default function App() {
         id="calculator"
         className="py-28 bg-card relative overflow-hidden"
       >
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,oklch(0.74_0.19_52_/_0.04),transparent_60%)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,oklch(0.55_0.15_200_/_0.04),transparent_60%)]" />
+        <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent" />
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 relative">
           <motion.div
@@ -1151,10 +1195,14 @@ export default function App() {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <Badge className="mb-4 bg-primary/10 text-primary border-primary/20">
-              Machine Selector
-            </Badge>
-            <h2 className="font-display text-4xl sm:text-5xl font-700 mb-4">
+            <div className="flex items-center justify-center gap-3 mb-5">
+              <div className="h-px w-12 bg-primary/60" />
+              <span className="text-primary text-xs font-bold uppercase tracking-[0.2em]">
+                Machine Selector
+              </span>
+              <div className="h-px w-12 bg-primary/60" />
+            </div>
+            <h2 className="text-4xl sm:text-5xl font-bold mb-4">
               Find the Right Heat Pump
             </h2>
             <p className="text-muted-foreground text-lg max-w-xl mx-auto">
@@ -1169,8 +1217,9 @@ export default function App() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.6 }}
-              className="bg-background border border-border rounded-3xl p-8 sm:p-10"
+              className="bg-background border border-border rounded-3xl p-8 sm:p-10 relative overflow-hidden"
             >
+              <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
                 <div>
                   <div className="flex items-center justify-between mb-3">
@@ -1190,7 +1239,7 @@ export default function App() {
                             Math.min(200, Math.max(60, Number(e.target.value))),
                           )
                         }
-                        className="w-16 text-center bg-secondary border border-border rounded-lg px-2 py-1.5 text-sm font-bold text-primary focus:outline-none focus:border-primary/50"
+                        className="w-16 text-center bg-secondary border border-border rounded-lg px-2 py-1.5 text-sm font-bold text-primary focus:outline-none focus:border-primary/60 font-mono"
                       />
                       <span className="text-sm text-muted-foreground">°C</span>
                     </div>
@@ -1231,7 +1280,7 @@ export default function App() {
                             ),
                           )
                         }
-                        className="w-20 text-center bg-secondary border border-border rounded-lg px-2 py-1.5 text-sm font-bold text-primary focus:outline-none focus:border-primary/50"
+                        className="w-20 text-center bg-secondary border border-border rounded-lg px-2 py-1.5 text-sm font-bold text-primary focus:outline-none focus:border-primary/60 font-mono"
                       />
                       <span className="text-sm text-muted-foreground">kW</span>
                     </div>
@@ -1260,7 +1309,7 @@ export default function App() {
                 data-ocid="calculator.find.primary_button"
                 size="lg"
                 onClick={() => setCalcSearched(true)}
-                className="w-full bg-primary text-primary-foreground hover:bg-primary/90 h-13 font-semibold text-base"
+                className="w-full bg-primary text-primary-foreground hover:bg-primary/90 h-13 font-semibold text-base uppercase tracking-wider"
               >
                 Find Matching Machine
               </Button>
@@ -1275,10 +1324,10 @@ export default function App() {
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   data-ocid="calculator.empty_state"
-                  className="mt-8 text-center py-12 border border-dashed border-border rounded-2xl text-muted-foreground"
+                  className="mt-8 text-center py-14 border border-dashed border-border rounded-2xl text-muted-foreground"
                 >
-                  <Thermometer className="w-10 h-10 mx-auto mb-3 opacity-30" />
-                  <p className="text-base">
+                  <Thermometer className="w-10 h-10 mx-auto mb-3 opacity-20 text-primary" />
+                  <p className="text-base font-medium">
                     Enter your temperature and output requirements above
                   </p>
                   <p className="text-sm mt-1 opacity-60">
@@ -1292,7 +1341,7 @@ export default function App() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
                   data-ocid="calculator.error_state"
-                  className="mt-8 text-center py-12 border border-dashed border-border rounded-2xl"
+                  className="mt-8 text-center py-14 border border-dashed border-border rounded-2xl"
                 >
                   <p className="text-lg font-semibold text-foreground mb-2">
                     No single machine matches your spec
@@ -1336,11 +1385,11 @@ export default function App() {
                           initial={{ opacity: 0, y: 20 }}
                           animate={{ opacity: 1, y: 0 }}
                           transition={{ delay: i * 0.1 }}
-                          className="bg-background border border-primary/20 rounded-2xl p-6 hover:border-primary/40 transition-colors"
+                          className="bg-background border border-primary/20 rounded-2xl p-6 hover:border-primary/50 transition-all"
                         >
                           <div className="flex items-center justify-between mb-3">
                             <div>
-                              <div className="font-display text-2xl font-700 text-primary">
+                              <div className="text-xl font-bold text-primary">
                                 {p.model}
                               </div>
                               <div className="text-primary/60 text-xs font-medium mt-0.5">
@@ -1356,12 +1405,12 @@ export default function App() {
                               variant="outline"
                               className="text-xs border-primary/20 text-primary/80"
                             >
-                              Power range: {p.minKW.toLocaleString()}–
+                              {p.minKW.toLocaleString()}–
                               {p.maxKW.toLocaleString()} kW
                             </Badge>
                           </div>
-                          <div className="bg-card/60 rounded-xl p-4 mb-4 border border-border">
-                            <div className="text-xs text-muted-foreground mb-1 font-medium">
+                          <div className="bg-secondary rounded-xl p-4 mb-4 border border-border">
+                            <div className="text-xs text-muted-foreground mb-1 font-semibold uppercase tracking-widest">
                               WHY RECOMMENDED
                             </div>
                             <p className="text-sm text-foreground leading-relaxed">
@@ -1371,19 +1420,19 @@ export default function App() {
                             </p>
                           </div>
                           <div className="grid grid-cols-2 gap-2 mb-5">
-                            <div className="text-center">
-                              <div className="text-xs text-muted-foreground mb-0.5">
+                            <div className="text-center bg-secondary rounded-lg p-3 border border-border">
+                              <div className="text-xs text-muted-foreground mb-0.5 uppercase tracking-wider font-semibold">
                                 Max Temp
                               </div>
-                              <div className="font-display text-lg font-700 text-primary">
+                              <div className="font-mono text-lg font-bold text-primary">
                                 {p.maxTemp}°C
                               </div>
                             </div>
-                            <div className="text-center">
-                              <div className="text-xs text-muted-foreground mb-0.5">
+                            <div className="text-center bg-secondary rounded-lg p-3 border border-border">
+                              <div className="text-xs text-muted-foreground mb-0.5 uppercase tracking-wider font-semibold">
                                 Electric In
                               </div>
-                              <div className="font-display text-lg font-700 text-foreground">
+                              <div className="font-mono text-lg font-bold text-foreground">
                                 {electricInput.toFixed(0)} kW
                               </div>
                             </div>
@@ -1391,7 +1440,7 @@ export default function App() {
                           <Button
                             data-ocid={`calculator.quote.button.${i + 1}`}
                             onClick={() => handleScroll("contact")}
-                            className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
+                            className="w-full bg-primary text-primary-foreground hover:bg-primary/90 uppercase tracking-wider text-xs"
                             size="sm"
                           >
                             Request Quote for {p.model}
@@ -1401,7 +1450,7 @@ export default function App() {
                     })}
                   </div>
 
-                  {/* Comparison Table — show when 2+ matches */}
+                  {/* Comparison Table */}
                   {matchedProducts.length >= 2 && (
                     <motion.div
                       data-ocid="calculator.comparison.table"
@@ -1412,7 +1461,7 @@ export default function App() {
                     >
                       <div className="flex items-center gap-2 mb-4">
                         <Gauge className="w-5 h-5 text-primary" />
-                        <span className="font-display font-700 text-foreground text-lg">
+                        <span className="font-bold text-foreground text-lg">
                           Side-by-Side Comparison
                         </span>
                       </div>
@@ -1426,7 +1475,7 @@ export default function App() {
                               {matchedProducts.map((p) => (
                                 <th
                                   key={p.model}
-                                  className="py-3 px-4 font-display font-700 text-primary text-sm text-center"
+                                  className="py-3 px-4 font-bold text-primary text-sm text-center"
                                 >
                                   {p.model}
                                 </th>
@@ -1467,16 +1516,16 @@ export default function App() {
                                 className={
                                   ri % 2 === 0
                                     ? "bg-background"
-                                    : "bg-secondary/30"
+                                    : "bg-secondary/60"
                                 }
                               >
-                                <td className="py-2.5 px-4 text-muted-foreground font-medium text-xs uppercase tracking-wide">
+                                <td className="py-2.5 px-4 text-muted-foreground font-semibold text-xs uppercase tracking-wide">
                                   {row.label}
                                 </td>
                                 {matchedProducts.map((p) => (
                                   <td
                                     key={p.model}
-                                    className="py-2.5 px-4 text-center text-foreground font-medium"
+                                    className="py-2.5 px-4 text-center text-foreground font-medium font-mono text-sm"
                                   >
                                     {row.key(p)}
                                   </td>
@@ -1494,11 +1543,13 @@ export default function App() {
           </div>
         </div>
       </section>
+
+      {/* ---- STATS ---- */}
       <section
         id="stats"
         className="py-28 bg-background relative overflow-hidden"
       >
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-transparent" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,oklch(0.78_0.18_75_/_0.04),transparent_70%)]" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 relative">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -1506,10 +1557,14 @@ export default function App() {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <Badge className="mb-5 bg-primary/10 text-primary border-primary/20 text-sm font-semibold tracking-widest uppercase px-4 py-1.5">
-              Proven Impact
-            </Badge>
-            <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl font-800 tracking-tight mb-4">
+            <div className="flex items-center justify-center gap-3 mb-5">
+              <div className="h-px w-12 bg-primary/60" />
+              <span className="text-primary text-xs font-bold uppercase tracking-[0.2em]">
+                Proven Impact
+              </span>
+              <div className="h-px w-12 bg-primary/60" />
+            </div>
+            <h2 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight mb-4">
               Numbers That{" "}
               <span className="text-primary">Speak for Themselves</span>
             </h2>
@@ -1527,16 +1582,17 @@ export default function App() {
                 whileInView={{ opacity: 1, scale: 1 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.5, delay: i * 0.1 }}
-                className="text-center p-10 bg-card border-2 border-border rounded-2xl hover:border-primary/50 hover:shadow-[0_8px_32px_oklch(0.72_0.18_52/0.18)] transition-all group relative overflow-hidden"
+                className="text-center p-10 bg-card border border-border rounded-2xl transition-all group relative overflow-hidden"
               >
-                <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                {/* Amber corner accent */}
+                <div className="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-transparent via-primary/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
                 <div className="w-14 h-14 rounded-2xl bg-primary/15 flex items-center justify-center mx-auto mb-5 group-hover:bg-primary/25 transition-colors">
                   <Icon className="w-7 h-7 text-primary" />
                 </div>
-                <div className="font-display text-6xl sm:text-7xl font-800 text-primary mb-3 leading-none tracking-tight">
+                <div className="text-6xl sm:text-7xl font-bold text-primary mb-3 leading-none">
                   <AnimatedCounter value={value} unit={unit} />
                 </div>
-                <div className="text-foreground text-base font-semibold tracking-wide uppercase">
+                <div className="text-foreground text-sm font-semibold tracking-widest uppercase">
                   {label}
                 </div>
               </motion.div>
@@ -1544,21 +1600,14 @@ export default function App() {
           </div>
         </div>
       </section>
+
+      {/* ---- COMPARISON ---- */}
       <section
         id="comparison"
         data-ocid="comparison.section"
-        className="py-28 bg-slate-950 relative overflow-hidden"
+        className="py-28 bg-card relative overflow-hidden"
       >
-        {/* Background grid pattern */}
-        <div
-          className="absolute inset-0 opacity-5"
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)",
-            backgroundSize: "40px 40px",
-          }}
-        />
-        <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-teal-500/50 to-transparent" />
+        <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent" />
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 relative">
           <motion.div
@@ -1567,17 +1616,17 @@ export default function App() {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <div className="inline-flex items-center gap-2 mb-6">
-              <div className="h-px w-12 bg-teal-500/60" />
-              <span className="text-teal-400 text-xs font-bold uppercase tracking-[0.2em]">
+            <div className="flex items-center justify-center gap-3 mb-5">
+              <div className="h-px w-12 bg-primary/60" />
+              <span className="text-primary text-xs font-bold uppercase tracking-[0.2em]">
                 Side-by-Side Analysis
               </span>
-              <div className="h-px w-12 bg-teal-500/60" />
+              <div className="h-px w-12 bg-primary/60" />
             </div>
-            <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl font-800 tracking-tight mb-4 text-white">
-              Diesel Boiler <span className="text-teal-400">vs</span> Heat Pump
+            <h2 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight mb-4">
+              Diesel Boiler <span className="text-primary">vs</span> Heat Pump
             </h2>
-            <p className="text-slate-400 text-lg max-w-2xl mx-auto">
+            <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
               See exactly how a 120°C industrial heat pump outperforms a
               conventional diesel boiler — on cost, emissions, and safety.
             </p>
@@ -1591,17 +1640,17 @@ export default function App() {
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5 }}
-              className="rounded-3xl lg:rounded-r-none bg-slate-800 border border-slate-700 p-8 shadow-2xl"
+              className="rounded-3xl lg:rounded-r-none bg-blue-950 border border-blue-800 p-8 shadow-2xl"
             >
-              <div className="flex items-center gap-3 mb-8 pb-6 border-b border-slate-700">
-                <div className="w-12 h-12 rounded-2xl bg-orange-900/50 border border-orange-800/50 flex items-center justify-center">
-                  <Flame className="w-6 h-6 text-orange-400" />
+              <div className="flex items-center gap-3 mb-8 pb-6 border-b border-blue-800">
+                <div className="w-12 h-12 rounded-2xl bg-blue-800 border border-blue-700 flex items-center justify-center">
+                  <Flame className="w-6 h-6 text-blue-300" />
                 </div>
                 <div>
-                  <div className="font-display text-xl font-800 text-white">
+                  <div className="text-xl font-bold text-white">
                     Diesel Boiler
                   </div>
-                  <div className="text-orange-400 text-sm font-medium">
+                  <div className="text-blue-300 text-sm font-medium">
                     Conventional Technology
                   </div>
                 </div>
@@ -1612,7 +1661,10 @@ export default function App() {
                     label: "Energy Efficiency",
                     value: "~85% thermal efficiency",
                   },
-                  { label: "Energy Source", value: "Diesel fuel (₹90/litre)" },
+                  {
+                    label: "Energy Source",
+                    value: "Diesel fuel (₹90/litre)",
+                  },
                   {
                     label: "Effective Efficiency",
                     value: "0.85 kWh heat per ₹ of diesel",
@@ -1623,7 +1675,7 @@ export default function App() {
                   },
                   {
                     label: "Max Output Temp",
-                    value: "Up to 200°C (high pressure)",
+                    value: "Up to 150°C",
                   },
                   {
                     label: "Maintenance",
@@ -1637,15 +1689,15 @@ export default function App() {
                 ].map((row) => (
                   <div
                     key={row.label}
-                    className="flex items-center justify-between py-3.5 border-b border-slate-700/70 last:border-0"
+                    className="flex items-center justify-between py-3.5 border-b border-blue-800 last:border-0"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-1.5 h-1.5 rounded-full bg-orange-500 flex-shrink-0" />
-                      <span className="text-slate-400 text-xs font-semibold uppercase tracking-wide truncate">
+                      <div className="w-1.5 h-1.5 rounded-full bg-blue-400 flex-shrink-0" />
+                      <span className="text-blue-100 text-xs font-semibold uppercase tracking-wide truncate">
                         {row.label}
                       </span>
                     </div>
-                    <span className="text-white font-semibold text-sm text-right ml-4 flex-shrink-0">
+                    <span className="text-white font-semibold text-sm text-right ml-4 flex-shrink-0 font-mono">
                       {row.value}
                     </span>
                   </div>
@@ -1655,22 +1707,18 @@ export default function App() {
 
             {/* VS Divider — desktop vertical */}
             <div className="hidden lg:flex flex-col items-center justify-center relative z-10">
-              <div className="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-px bg-gradient-to-b from-transparent via-teal-500/60 to-transparent" />
-              <div className="w-12 h-12 rounded-full bg-slate-900 border-2 border-teal-500/60 flex items-center justify-center shadow-xl z-10">
-                <span className="text-teal-400 font-display font-black text-sm">
-                  VS
-                </span>
+              <div className="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-px bg-gradient-to-b from-transparent via-primary/50 to-transparent" />
+              <div className="w-12 h-12 rounded-full bg-background border-2 border-primary/50 flex items-center justify-center shadow-xl z-10">
+                <span className="text-primary font-black text-sm">VS</span>
               </div>
             </div>
             {/* VS Divider — mobile horizontal */}
             <div className="flex lg:hidden items-center justify-center py-4">
-              <div className="h-px flex-1 bg-gradient-to-r from-transparent via-teal-500/40 to-transparent" />
-              <div className="mx-4 w-12 h-12 rounded-full bg-slate-900 border-2 border-teal-500/60 flex items-center justify-center shadow-xl">
-                <span className="text-teal-400 font-display font-black text-sm">
-                  VS
-                </span>
+              <div className="h-px flex-1 bg-gradient-to-r from-transparent via-primary/40 to-transparent" />
+              <div className="mx-4 w-12 h-12 rounded-full bg-background border-2 border-primary/50 flex items-center justify-center shadow-xl">
+                <span className="text-primary font-black text-sm">VS</span>
               </div>
-              <div className="h-px flex-1 bg-gradient-to-r from-teal-500/40 via-transparent to-transparent" />
+              <div className="h-px flex-1 bg-gradient-to-r from-primary/40 via-transparent to-transparent" />
             </div>
 
             {/* Heat Pump Card */}
@@ -1680,17 +1728,18 @@ export default function App() {
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5 }}
-              className="rounded-3xl lg:rounded-l-none bg-white border border-teal-100 p-8 shadow-2xl"
+              className="rounded-3xl lg:rounded-l-none bg-emerald-50 border border-emerald-200 p-8 shadow-2xl relative overflow-hidden"
             >
-              <div className="flex items-center gap-3 mb-8 pb-6 border-b border-teal-100">
-                <div className="w-12 h-12 rounded-2xl bg-teal-50 border border-teal-200 flex items-center justify-center">
-                  <Zap className="w-6 h-6 text-teal-600" />
+              <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-emerald-400 to-transparent" />
+              <div className="flex items-center gap-3 mb-8 pb-6 border-b border-emerald-200">
+                <div className="w-12 h-12 rounded-2xl bg-primary/20 border border-primary/30 flex items-center justify-center">
+                  <Zap className="w-6 h-6 text-primary" />
                 </div>
                 <div>
-                  <div className="font-display text-xl font-800 text-slate-900">
+                  <div className="text-xl font-bold text-foreground">
                     120°C Industrial Heat Pump
                   </div>
-                  <div className="text-teal-600 text-sm font-medium">
+                  <div className="text-primary text-sm font-medium">
                     Modern Efficient Technology
                   </div>
                 </div>
@@ -1715,28 +1764,28 @@ export default function App() {
                   },
                   {
                     label: "Max Output Temp",
-                    value: "120°C (industrial grade)",
+                    value: "Up to 180°C (industrial grade)",
                   },
                   {
                     label: "Maintenance",
                     value: "Low — sealed refrigerant system",
                   },
                   { label: "Safety", value: "No open flame, no fuel storage" },
-                  { label: "Payback Period", value: "Typically 2–4 years" },
+                  { label: "Payback Period", value: "Approx. 1 year" },
                 ].map((row) => (
                   <div
                     key={row.label}
-                    className="flex items-center justify-between py-3.5 border-b border-slate-100 last:border-0"
+                    className="flex items-center justify-between py-3.5 border-b border-emerald-100 last:border-0"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-4 h-4 rounded-full bg-teal-100 border border-teal-300 flex items-center justify-center flex-shrink-0">
-                        <div className="w-1.5 h-1.5 rounded-full bg-teal-500" />
+                      <div className="w-4 h-4 rounded-full bg-emerald-100 border border-emerald-300 flex items-center justify-center flex-shrink-0">
+                        <div className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                       </div>
-                      <span className="text-slate-500 text-xs font-semibold uppercase tracking-wide truncate">
+                      <span className="text-emerald-700 text-xs font-semibold uppercase tracking-wide truncate">
                         {row.label}
                       </span>
                     </div>
-                    <span className="text-slate-900 font-semibold text-sm text-right ml-4 flex-shrink-0">
+                    <span className="text-foreground font-semibold text-sm text-right ml-4 flex-shrink-0 font-mono">
                       {row.value}
                     </span>
                   </div>
@@ -1751,36 +1800,37 @@ export default function App() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay: 0.2 }}
-            className="bg-white border border-slate-200 rounded-3xl p-8 md:p-10 shadow-2xl"
+            className="bg-background border border-border rounded-3xl p-8 md:p-10 relative overflow-hidden"
           >
+            <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
             <div className="text-center mb-8">
-              <div className="inline-flex items-center gap-2 mb-3">
-                <div className="h-px w-8 bg-teal-400" />
-                <span className="text-teal-600 text-xs font-bold uppercase tracking-[0.2em]">
+              <div className="flex items-center justify-center gap-3 mb-3">
+                <div className="h-px w-8 bg-primary/50" />
+                <span className="text-primary text-xs font-bold uppercase tracking-[0.2em]">
                   Live Calculator
                 </span>
-                <div className="h-px w-8 bg-teal-400" />
+                <div className="h-px w-8 bg-primary/50" />
               </div>
-              <h3 className="font-display text-2xl font-800 text-slate-900">
+              <h3 className="text-2xl font-bold text-foreground">
                 Calculate Your Annual Savings
               </h3>
-              <p className="text-slate-500 text-sm mt-1">
-                Adjust the slider to match your plant&apos;s heat demand
+              <p className="text-muted-foreground text-sm mt-1">
+                Adjust the slider to match your plant's heat demand
               </p>
             </div>
             <ComparisonCalculator />
-            <p className="text-slate-400 text-xs text-center mt-6 border-t border-slate-100 pt-4">
+            <p className="text-muted-foreground text-xs text-center mt-6 border-t border-border pt-4">
               Based on: COP 2.5 · ₹10/kWh electricity · ₹90/L diesel · 8,000
               operating hours/year
             </p>
           </motion.div>
         </div>
       </section>
+
+      {/* ---- AUDIT CTA ---- */}
       <section id="audit" className="py-28 bg-primary relative overflow-hidden">
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute top-0 left-0 w-96 h-96 rounded-full bg-white blur-3xl -translate-x-1/2 -translate-y-1/2" />
-          <div className="absolute bottom-0 right-0 w-96 h-96 rounded-full bg-white blur-3xl translate-x-1/2 translate-y-1/2" />
-        </div>
+        <div className="absolute top-0 left-0 w-96 h-96 rounded-full bg-white/10 blur-3xl -translate-x-1/2 -translate-y-1/2" />
+        <div className="absolute bottom-0 right-0 w-96 h-96 rounded-full bg-white/10 blur-3xl translate-x-1/2 translate-y-1/2" />
         <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center relative">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -1788,11 +1838,11 @@ export default function App() {
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
           >
-            <div className="inline-flex items-center gap-2 bg-white/20 text-primary-foreground rounded-full px-4 py-1.5 text-sm font-semibold mb-6">
+            <div className="inline-flex items-center gap-2 bg-primary-foreground/15 text-primary-foreground rounded-full px-4 py-1.5 text-sm font-semibold mb-6 border border-primary-foreground/20">
               <Award className="w-4 h-4" />
               Limited Time Offer
             </div>
-            <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl font-800 text-primary-foreground leading-tight mb-6">
+            <h2 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-primary-foreground leading-tight mb-6">
               First Order Gets a Free Energy Audit
             </h2>
             <p className="text-primary-foreground/80 text-lg sm:text-xl leading-relaxed mb-8 max-w-2xl mx-auto">
@@ -1805,7 +1855,7 @@ export default function App() {
               data-ocid="audit.claim.primary_button"
               size="lg"
               onClick={() => handleScroll("contact")}
-              className="bg-primary-foreground text-primary hover:bg-primary-foreground/90 text-base px-10 h-14 font-bold shadow-xl"
+              className="bg-primary-foreground text-primary hover:bg-primary-foreground/90 text-base px-10 h-14 font-bold shadow-xl uppercase tracking-wider text-xs"
             >
               Claim Free Audit Now
             </Button>
@@ -1828,7 +1878,9 @@ export default function App() {
           </motion.div>
         </div>
       </section>
-      <section id="contact" className="py-28 bg-card">
+
+      {/* ---- CONTACT ---- */}
+      <section id="contact" className="py-28 bg-background">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
             <motion.div
@@ -1837,10 +1889,13 @@ export default function App() {
               viewport={{ once: true }}
               transition={{ duration: 0.6 }}
             >
-              <Badge className="mb-5 bg-primary/10 text-primary border-primary/20">
-                Get in Touch
-              </Badge>
-              <h2 className="font-display text-4xl sm:text-5xl font-700 leading-tight mb-6">
+              <div className="flex items-center gap-3 mb-6">
+                <div className="h-px w-8 bg-primary" />
+                <span className="text-primary text-xs font-bold uppercase tracking-[0.2em]">
+                  Get in Touch
+                </span>
+              </div>
+              <h2 className="text-4xl sm:text-5xl font-bold leading-tight mb-6">
                 Let's Reduce Your
                 <br />
                 <span className="text-primary">Energy Costs</span>
@@ -1866,13 +1921,13 @@ export default function App() {
                 ].map(({ icon: Icon, label, value }) => (
                   <div
                     key={label}
-                    className="flex items-center gap-4 p-4 bg-background rounded-xl border border-border hover:border-primary/30 transition-colors"
+                    className="flex items-center gap-4 p-4 bg-card rounded-xl border border-border hover:border-primary/40 transition-all"
                   >
-                    <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-lg bg-primary/15 flex items-center justify-center shrink-0">
                       <Icon className="w-5 h-5 text-primary" />
                     </div>
                     <div>
-                      <div className="font-medium text-foreground text-sm">
+                      <div className="font-semibold text-foreground text-sm">
                         {label}
                       </div>
                       <div className="text-muted-foreground text-sm">
@@ -1897,12 +1952,13 @@ export default function App() {
                     data-ocid="contact.success_state"
                     initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    className="bg-background border border-primary/30 rounded-2xl p-10 text-center flex flex-col items-center justify-center min-h-[400px]"
+                    className="bg-card border border-primary/30 rounded-2xl p-10 text-center flex flex-col items-center justify-center min-h-[400px] relative overflow-hidden"
                   >
-                    <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-4 glow-amber-sm">
+                    <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary to-transparent" />
+                    <div className="w-16 h-16 rounded-full bg-primary/15 flex items-center justify-center mb-4">
                       <CheckCircle2 className="w-8 h-8 text-primary" />
                     </div>
-                    <h3 className="font-display text-2xl font-700 mb-2">
+                    <h3 className="text-2xl font-bold mb-2">
                       Inquiry Submitted!
                     </h3>
                     <p className="text-muted-foreground text-base leading-relaxed max-w-xs">
@@ -1913,7 +1969,7 @@ export default function App() {
                     <Button
                       data-ocid="contact.new_inquiry.button"
                       variant="outline"
-                      className="mt-6"
+                      className="mt-6 border-primary/30 text-primary hover:bg-primary/10"
                       onClick={() => {
                         setSubmitted(false);
                         setForm({
@@ -1933,15 +1989,17 @@ export default function App() {
                     key="form"
                     onSubmit={handleSubmit}
                     data-ocid="contact.modal"
-                    className="bg-background border border-border rounded-2xl p-8 space-y-4 hover:border-primary/20 transition-colors"
+                    className="bg-card border border-border rounded-2xl p-8 space-y-4 hover:border-primary/20 transition-colors relative overflow-hidden"
                   >
-                    <h3 className="font-display text-xl font-700 mb-2">
-                      Send an Inquiry
-                    </h3>
+                    <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent" />
+                    <h3 className="text-xl font-bold mb-2">Send an Inquiry</h3>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-1.5">
-                        <Label htmlFor="name" className="text-sm font-medium">
+                        <Label
+                          htmlFor="name"
+                          className="text-sm font-semibold text-muted-foreground uppercase tracking-wider"
+                        >
                           Full Name *
                         </Label>
                         <Input
@@ -1953,11 +2011,14 @@ export default function App() {
                             setForm((f) => ({ ...f, name: e.target.value }))
                           }
                           placeholder="Aniruddh Bansal"
-                          className="bg-card border-border focus:border-primary/50"
+                          className="bg-secondary border-border focus:border-primary/60 text-foreground placeholder:text-muted-foreground/50"
                         />
                       </div>
                       <div className="space-y-1.5">
-                        <Label htmlFor="email" className="text-sm font-medium">
+                        <Label
+                          htmlFor="email"
+                          className="text-sm font-semibold text-muted-foreground uppercase tracking-wider"
+                        >
                           Email Address *
                         </Label>
                         <Input
@@ -1970,14 +2031,17 @@ export default function App() {
                             setForm((f) => ({ ...f, email: e.target.value }))
                           }
                           placeholder="you@company.com"
-                          className="bg-card border-border focus:border-primary/50"
+                          className="bg-secondary border-border focus:border-primary/60 text-foreground placeholder:text-muted-foreground/50"
                         />
                       </div>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-1.5">
-                        <Label htmlFor="phone" className="text-sm font-medium">
+                        <Label
+                          htmlFor="phone"
+                          className="text-sm font-semibold text-muted-foreground uppercase tracking-wider"
+                        >
                           Phone Number
                         </Label>
                         <Input
@@ -1988,13 +2052,13 @@ export default function App() {
                             setForm((f) => ({ ...f, phone: e.target.value }))
                           }
                           placeholder="+91 98765 43210"
-                          className="bg-card border-border"
+                          className="bg-secondary border-border text-foreground placeholder:text-muted-foreground/50"
                         />
                       </div>
                       <div className="space-y-1.5">
                         <Label
                           htmlFor="company"
-                          className="text-sm font-medium"
+                          className="text-sm font-semibold text-muted-foreground uppercase tracking-wider"
                         >
                           Company Name
                         </Label>
@@ -2006,13 +2070,16 @@ export default function App() {
                             setForm((f) => ({ ...f, company: e.target.value }))
                           }
                           placeholder="Your Company Ltd."
-                          className="bg-card border-border"
+                          className="bg-secondary border-border text-foreground placeholder:text-muted-foreground/50"
                         />
                       </div>
                     </div>
 
                     <div className="space-y-1.5">
-                      <Label htmlFor="message" className="text-sm font-medium">
+                      <Label
+                        htmlFor="message"
+                        className="text-sm font-semibold text-muted-foreground uppercase tracking-wider"
+                      >
                         Message
                       </Label>
                       <Textarea
@@ -2024,7 +2091,7 @@ export default function App() {
                         }
                         placeholder="Tell us about your heating requirements, process temperatures, and current energy setup..."
                         rows={4}
-                        className="bg-card border-border focus:border-primary/50 resize-none"
+                        className="bg-secondary border-border focus:border-primary/60 resize-none text-foreground placeholder:text-muted-foreground/50"
                       />
                     </div>
 
@@ -2032,7 +2099,7 @@ export default function App() {
                       data-ocid="contact.submit.primary_button"
                       type="submit"
                       disabled={submitting}
-                      className="w-full bg-primary text-primary-foreground hover:bg-primary/90 h-12 font-semibold"
+                      className="w-full bg-primary text-primary-foreground hover:bg-primary/90 h-12 font-semibold uppercase tracking-wider text-xs"
                     >
                       {submitting ? (
                         <>
@@ -2050,19 +2117,26 @@ export default function App() {
           </div>
         </div>
       </section>
-      <footer className="py-10 bg-background border-t border-border">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-2.5">
-              <div className="w-7 h-7 bg-primary rounded-sm flex items-center justify-center">
-                <Thermometer className="w-3.5 h-3.5 text-primary-foreground" />
+
+      {/* ---- FOOTER ---- */}
+      <footer className="py-12 bg-card border-t border-border relative overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 relative">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 bg-primary rounded-sm flex items-center justify-center">
+                <Thermometer className="w-4 h-4 text-primary-foreground" />
               </div>
-              <span className="font-display font-700 text-base text-foreground">
-                APOSTLES Heat Pumps
-              </span>
+              <div>
+                <span className="font-bold text-base text-foreground">
+                  APOSTLES Heat Pumps
+                </span>
+                <div className="text-xs text-muted-foreground">
+                  Jaipur, Rajasthan, India
+                </div>
+              </div>
             </div>
             <p className="text-muted-foreground text-sm text-center">
-              © {new Date().getFullYear()}. Built with love using{" "}
+              © {new Date().getFullYear()}. Built with ❤ using{" "}
               <a
                 href={`https://caffeine.ai?utm_source=caffeine-footer&utm_medium=referral&utm_content=${encodeURIComponent(typeof window !== "undefined" ? window.location.hostname : "")}`}
                 target="_blank"
@@ -2073,13 +2147,17 @@ export default function App() {
               </a>
             </p>
             <div className="flex items-center gap-4 text-xs text-muted-foreground">
-              <span>Jaipur, Rajasthan, India</span>
-              <span>·</span>
               <span>ISO 9001 Certified</span>
+              <span className="text-border">·</span>
+              <span>90°C–180°C Range</span>
+              <span className="text-border">·</span>
+              <span>5 Yr Warranty</span>
             </div>
           </div>
         </div>
       </footer>
+
+      {/* ---- WHATSAPP ---- */}
       <a
         href="https://wa.me/91XXXXXXXXXX?text=Hello%2C%20I%20am%20interested%20in%20your%20industrial%20heat%20pumps."
         target="_blank"

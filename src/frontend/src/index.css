@@ -1,4 +1,10 @@
-@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Satoshi:wght@300;400;500;700&display=swap");
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("/assets/fonts/PlusJakartaSans.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
 
 @tailwind base;
 @tailwind components;
@@ -6,62 +12,54 @@
 
 @layer base {
   :root {
-    /* Soft pastel theme */
-    --background: 0.98 0.006 85;
-    --foreground: 0.15 0.02 250;
+    /* Light pastel professional theme */
+    --background: 0.98 0.004 220;
+    --foreground: 0.15 0.02 220;
 
-    --card: 0.965 0.008 270;
-    --card-foreground: 0.15 0.02 250;
+    --card: 1 0 0;
+    --card-foreground: 0.15 0.02 220;
 
-    --popover: 0.98 0.006 85;
-    --popover-foreground: 0.15 0.02 250;
+    --popover: 1 0 0;
+    --popover-foreground: 0.15 0.02 220;
 
-    /* Warm amber/gold — primary */
-    --primary: 0.72 0.18 52;
-    --primary-foreground: 0.98 0.005 90;
+    /* Teal/blue-green primary */
+    --primary: 0.52 0.12 185;
+    --primary-foreground: 0.99 0 0;
 
-    /* Soft mint */
-    --secondary: 0.93 0.035 185;
-    --secondary-foreground: 0.2 0.05 185;
+    --secondary: 0.95 0.006 220;
+    --secondary-foreground: 0.25 0.018 220;
 
-    --muted: 0.94 0.008 270;
-    --muted-foreground: 0.45 0.03 250;
+    --muted: 0.94 0.006 220;
+    --muted-foreground: 0.52 0.018 220;
 
-    /* Peach accent */
-    --accent: 0.9 0.055 20;
-    --accent-foreground: 0.25 0.06 20;
+    --accent: 0.93 0.008 185;
+    --accent-foreground: 0.25 0.018 220;
 
     --destructive: 0.55 0.22 25;
     --destructive-foreground: 0.98 0 0;
 
-    --border: 0.91 0.012 270;
-    --input: 0.93 0.01 270;
-    --ring: 0.72 0.18 52;
+    --border: 0.88 0.01 220;
+    --input: 0.92 0.008 220;
+    --ring: 0.52 0.12 185;
 
     --radius: 0.5rem;
 
     /* chart */
-    --chart-1: 0.72 0.18 52;
-    --chart-2: 0.6 0.14 200;
-    --chart-3: 0.65 0.14 150;
-    --chart-4: 0.55 0.2 30;
-    --chart-5: 0.55 0.16 280;
+    --chart-1: 0.52 0.12 185;
+    --chart-2: 0.62 0.14 150;
+    --chart-3: 0.55 0.12 200;
+    --chart-4: 0.55 0.16 280;
+    --chart-5: 0.55 0.2 30;
 
     /* sidebar */
-    --sidebar: 0.96 0.008 270;
-    --sidebar-foreground: 0.15 0.02 250;
-    --sidebar-primary: 0.72 0.18 52;
-    --sidebar-primary-foreground: 0.98 0.005 90;
-    --sidebar-accent: 0.93 0.035 185;
-    --sidebar-accent-foreground: 0.2 0.05 185;
-    --sidebar-border: 0.91 0.012 270;
-    --sidebar-ring: 0.72 0.18 52;
-
-    /* Custom tokens */
-    --glow-amber: oklch(0.72 0.18 52 / 0.25);
-    --glow-amber-soft: oklch(0.72 0.18 52 / 0.12);
-    --surface-1: oklch(0.95 0.01 270);
-    --surface-2: oklch(0.92 0.014 270);
+    --sidebar: 1 0 0;
+    --sidebar-foreground: 0.15 0.02 220;
+    --sidebar-primary: 0.52 0.12 185;
+    --sidebar-primary-foreground: 0.99 0 0;
+    --sidebar-accent: 0.95 0.006 220;
+    --sidebar-accent-foreground: 0.25 0.018 220;
+    --sidebar-border: 0.88 0.01 220;
+    --sidebar-ring: 0.52 0.12 185;
   }
 }
 
@@ -74,34 +72,16 @@
   }
   body {
     @apply bg-background text-foreground;
-    font-family: "Satoshi", sans-serif;
+    font-family: "Plus Jakarta Sans", sans-serif;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
   h1,
   h2,
   h3,
   h4 {
-    font-family: "Bricolage Grotesque", sans-serif;
+    font-family: "Plus Jakarta Sans", sans-serif;
   }
-}
-
-/* Grain overlay for hero */
-.grain-overlay::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.02'/%3E%3C/svg%3E");
-  pointer-events: none;
-  z-index: 1;
-}
-
-/* Glow effects */
-.glow-amber {
-  box-shadow: 0 0 40px var(--glow-amber), 0 0 80px var(--glow-amber-soft);
-}
-
-.glow-amber-sm {
-  box-shadow: 0 2px 20px var(--glow-amber-soft);
 }
 
 /* Slider styling */
@@ -112,36 +92,27 @@ input[type="range"] {
   cursor: pointer;
 }
 input[type="range"]::-webkit-slider-runnable-track {
-  background: oklch(0.91 0.012 270);
-  border-radius: 9999px;
+  background: oklch(0.88 0.01 220);
   height: 6px;
+  border-radius: 999px;
 }
 input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
-  appearance: none;
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
-  background: oklch(0.72 0.18 52);
-  margin-top: -6px;
-  box-shadow: 0 2px 8px oklch(0.72 0.18 52 / 0.4);
-  transition: box-shadow 0.2s;
-}
-input[type="range"]::-webkit-slider-thumb:hover {
-  box-shadow: 0 2px 16px oklch(0.72 0.18 52 / 0.6);
-}
-input[type="range"]::-moz-range-track {
-  background: oklch(0.91 0.012 270);
-  border-radius: 9999px;
-  height: 6px;
+  background: oklch(0.52 0.12 185);
+  margin-top: -7px;
+  border: 2px solid white;
+  box-shadow: 0 1px 6px oklch(0.52 0.12 185 / 0.3);
 }
 input[type="range"]::-moz-range-thumb {
-  width: 18px;
-  height: 18px;
-  border: none;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
-  background: oklch(0.72 0.18 52);
-  box-shadow: 0 2px 8px oklch(0.72 0.18 52 / 0.4);
+  background: oklch(0.52 0.12 185);
+  border: 2px solid white;
+  box-shadow: 0 1px 6px oklch(0.52 0.12 185 / 0.3);
 }
 
 /* Number input without spinners */
@@ -154,7 +125,26 @@ input[type="number"] {
   -moz-appearance: textfield;
 }
 
-/* Animated counter */
+/* Bar chart bars */
+.bar-hp {
+  background: linear-gradient(90deg, oklch(0.52 0.12 185), oklch(0.6 0.14 185));
+}
+.bar-diesel {
+  background: linear-gradient(90deg, oklch(0.45 0.16 25), oklch(0.38 0.14 20));
+}
+
+/* Section divider line */
+.section-divider {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    oklch(0.52 0.12 185 / 0.3),
+    transparent
+  );
+}
+
+/* Scroll reveal for stat numbers */
 @keyframes countUp {
   from {
     opacity: 0;
@@ -169,28 +159,11 @@ input[type="number"] {
   animation: countUp 0.6s ease-out forwards;
 }
 
-/* Bar chart bars */
-.bar-hp {
-  background: linear-gradient(90deg, oklch(0.72 0.18 52), oklch(0.78 0.16 60));
-  box-shadow: 0 2px 12px oklch(0.72 0.18 52 / 0.3);
+/* Button hover lift */
+.btn-primary-glow {
+  transition: all 0.2s ease;
 }
-.bar-diesel {
-  background: linear-gradient(90deg, oklch(0.55 0.22 25), oklch(0.48 0.18 20));
-  box-shadow: 0 2px 8px oklch(0.55 0.22 25 / 0.25);
-}
-
-/* Hero headline underline */
-.hero-underline {
-  position: relative;
-  display: inline-block;
-}
-.hero-underline::after {
-  content: "";
-  position: absolute;
-  bottom: -6px;
-  left: 0;
-  right: 0;
-  height: 5px;
-  background: linear-gradient(90deg, oklch(0.72 0.18 52), oklch(0.9 0.055 20));
-  border-radius: 9999px;
+.btn-primary-glow:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 20px oklch(0.52 0.12 185 / 0.3);
 }
