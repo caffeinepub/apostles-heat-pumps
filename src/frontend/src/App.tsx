@@ -478,8 +478,17 @@ function ProductCard({
 // ---- Comparison Calculator ----
 function ComparisonCalculator() {
   const [requiredKw, setRequiredKw] = useState(500);
+  const [outputTemp, setOutputTemp] = useState(120);
 
-  const COP = 2.5;
+  const COP =
+    outputTemp <= 90
+      ? 3.2
+      : outputTemp <= 120
+        ? 2.8
+        : outputTemp <= 150
+          ? 2.5
+          : 2.2;
+  const dieselDisabled = outputTemp > 150;
   const ELEC_COST = 10;
   const DIESEL_COST = 90;
   const DIESEL_CAL = 10;
@@ -549,12 +558,63 @@ function ComparisonCalculator() {
           <span>50 kW</span>
           <span>5,000 kW</span>
         </div>
+
+        <div className="border-t border-border my-5" />
+
+        <div className="flex items-center justify-between mb-5">
+          <label
+            htmlFor="temp-slider"
+            className="text-xs font-bold text-muted-foreground uppercase tracking-widest"
+          >
+            Required Output Temperature
+          </label>
+          <div className="flex items-baseline gap-1.5">
+            <span className="text-3xl font-bold text-primary">
+              {outputTemp}
+            </span>
+            <span className="text-sm font-semibold text-muted-foreground">
+              °C
+            </span>
+          </div>
+        </div>
+        <div className="relative">
+          <input
+            data-ocid="comparison.temp_slider.input"
+            id="temp-slider"
+            type="range"
+            min={50}
+            max={180}
+            step={5}
+            value={outputTemp}
+            onChange={(e) => setOutputTemp(Number(e.target.value))}
+            className="w-full h-2 rounded-full appearance-none cursor-pointer"
+            style={{
+              background: `linear-gradient(to right, oklch(0.52 0.12 185) 0%, oklch(0.52 0.12 185) ${(outputTemp - 50) / 1.3}%, oklch(0.88 0.01 220) ${(outputTemp - 50) / 1.3}%, oklch(0.88 0.01 220) 100%)`,
+            }}
+          />
+        </div>
+        <div className="flex justify-between text-xs text-muted-foreground mt-2">
+          <span>50°C</span>
+          <span>180°C</span>
+        </div>
       </div>
 
       {/* Side-by-side cost cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {/* Diesel Card */}
-        <div className="bg-blue-950 border border-blue-800 rounded-2xl p-6">
+        <div
+          className={`bg-red-100 border border-red-300 rounded-2xl p-6 relative overflow-hidden transition-opacity duration-300 ${dieselDisabled ? "opacity-60" : ""}`}
+        >
+          {dieselDisabled && (
+            <div className="absolute inset-0 bg-red-200/60 backdrop-blur-[1px] z-10 flex flex-col items-center justify-center rounded-2xl gap-2">
+              <div className="bg-red-600 text-white text-xs font-bold px-3 py-1.5 rounded-full flex items-center gap-1.5">
+                <span>⚠</span> Cannot reach this temperature
+              </div>
+              <div className="text-xs text-red-800 font-semibold">
+                Diesel boilers max out at 150°C
+              </div>
+            </div>
+          )}
           <div className="flex items-center gap-3 mb-5">
             <div className="w-10 h-10 rounded-xl bg-orange-100 border border-orange-200 flex items-center justify-center">
               <Flame className="w-5 h-5 text-orange-400" />
@@ -564,7 +624,8 @@ function ComparisonCalculator() {
                 Diesel Boiler
               </div>
               <div className="text-xs text-muted-foreground">
-                Annual running cost
+                Annual running cost ·{" "}
+                <span className="font-semibold text-red-500">Max 150°C</span>
               </div>
             </div>
           </div>
@@ -575,7 +636,7 @@ function ComparisonCalculator() {
             {dieselLitersPerHour.toFixed(1)} L/hr · ₹90/L · 8,000 hrs/yr
           </div>
           <div className="w-full bg-border rounded-full h-2">
-            <div className="h-2 rounded-full bg-blue-400 w-full" />
+            <div className="h-2 rounded-full bg-red-400 w-full" />
           </div>
           <div className="text-xs text-blue-300 mt-1.5 text-right">
             100% baseline
@@ -594,7 +655,10 @@ function ComparisonCalculator() {
                 Industrial Heat Pump
               </div>
               <div className="text-xs text-muted-foreground">
-                Annual running cost
+                Annual running cost ·{" "}
+                <span className="font-semibold text-emerald-600">
+                  Output: {outputTemp}°C
+                </span>
               </div>
             </div>
           </div>
@@ -1122,10 +1186,12 @@ export default function App() {
                 viewport={{ once: true }}
                 transition={{ duration: 0.45, delay: i * 0.06 }}
                 whileHover={{ y: -5, transition: { duration: 0.18 } }}
-                className="bg-secondary border border-border rounded-2xl p-5 cursor-default transition-all group"
+                className={`${item.iconBg} ${item.iconBorder} border rounded-2xl p-5 cursor-default transition-all group`}
               >
                 <div
-                  className={`w-11 h-11 rounded-xl border flex items-center justify-center mb-3.5 transition-colors ${item.iconBg} ${item.iconBorder}`}
+                  className={
+                    "w-11 h-11 rounded-xl border border-white/40 bg-white/30 flex items-center justify-center mb-3.5"
+                  }
                 >
                   <item.icon className={`w-5 h-5 ${item.iconColor}`} />
                 </div>
@@ -1640,17 +1706,17 @@ export default function App() {
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5 }}
-              className="rounded-3xl lg:rounded-r-none bg-blue-950 border border-blue-800 p-8 shadow-2xl"
+              className="rounded-3xl lg:rounded-r-none bg-red-100 border border-red-300 p-8 shadow-2xl"
             >
-              <div className="flex items-center gap-3 mb-8 pb-6 border-b border-blue-800">
-                <div className="w-12 h-12 rounded-2xl bg-blue-800 border border-blue-700 flex items-center justify-center">
-                  <Flame className="w-6 h-6 text-blue-300" />
+              <div className="flex items-center gap-3 mb-8 pb-6 border-b border-red-200">
+                <div className="w-12 h-12 rounded-2xl bg-red-200 border border-red-300 flex items-center justify-center">
+                  <Flame className="w-6 h-6 text-red-600" />
                 </div>
                 <div>
-                  <div className="text-xl font-bold text-white">
+                  <div className="text-xl font-bold text-red-900">
                     Diesel Boiler
                   </div>
-                  <div className="text-blue-300 text-sm font-medium">
+                  <div className="text-red-600 text-sm font-medium">
                     Conventional Technology
                   </div>
                 </div>
@@ -1689,15 +1755,15 @@ export default function App() {
                 ].map((row) => (
                   <div
                     key={row.label}
-                    className="flex items-center justify-between py-3.5 border-b border-blue-800 last:border-0"
+                    className="flex items-center justify-between py-3.5 border-b border-red-200 last:border-0"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-1.5 h-1.5 rounded-full bg-blue-400 flex-shrink-0" />
-                      <span className="text-blue-100 text-xs font-semibold uppercase tracking-wide truncate">
+                      <div className="w-1.5 h-1.5 rounded-full bg-red-400 flex-shrink-0" />
+                      <span className="text-red-800 text-xs font-semibold uppercase tracking-wide truncate">
                         {row.label}
                       </span>
                     </div>
-                    <span className="text-white font-semibold text-sm text-right ml-4 flex-shrink-0 font-mono">
+                    <span className="text-red-900 font-semibold text-sm text-right ml-4 flex-shrink-0 font-mono">
                       {row.value}
                     </span>
                   </div>
@@ -1912,11 +1978,11 @@ export default function App() {
                     label: "Office",
                     value: "Jaipur, Rajasthan, India",
                   },
-                  { icon: Phone, label: "Phone", value: "+91 98765 43210" },
+                  { icon: Phone, label: "Phone", value: "+91 70146 20301" },
                   {
                     icon: Mail,
                     label: "Email",
-                    value: "info@apostlesheatpumps.com",
+                    value: "aniruddh.bansal.0305@gmail.com",
                   },
                 ].map(({ icon: Icon, label, value }) => (
                   <div
@@ -2159,7 +2225,7 @@ export default function App() {
 
       {/* ---- WHATSAPP ---- */}
       <a
-        href="https://wa.me/91XXXXXXXXXX?text=Hello%2C%20I%20am%20interested%20in%20your%20industrial%20heat%20pumps."
+        href="https://wa.me/917014620301?text=Hello%2C%20I%20am%20interested%20in%20your%20industrial%20heat%20pumps."
         target="_blank"
         rel="noopener noreferrer"
         data-ocid="whatsapp.button"
